@@ -24,13 +24,15 @@ const SLOTS = [
 // ============================================================
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+// The wheel is a nonagon (9 sides). Radii below are to the corners.
 const R_OUTER = 360;
 const R_INNER = 170;
-const R_MID = (R_OUTER + R_INNER) / 2;
-const R_ARC = 452; // radius of the time arrows
-const HOVER_LIFT = 12; // how far a slice pops out on hover
 const SLICE = 360 / SLOTS.length;
-const START_ANGLE = -90; // top of the circle
+const APOTHEM = Math.cos(((SLICE / 2) * Math.PI) / 180); // corner radius -> mid-edge distance
+const R_MID = ((R_OUTER + R_INNER) / 2) * APOTHEM; // where logos sit
+const R_ARROWS = 462; // corner radius of the nonagon the time arrows run along
+const HOVER_LIFT = 12; // how far a slice pops out on hover
+const START_ANGLE = -90; // first corner at the top
 
 const rad = (deg) => (deg * Math.PI) / 180;
 const polar = (r, deg) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
@@ -42,24 +44,26 @@ function el(tag, attrs = {}, parent) {
   return node;
 }
 
+// One trapezoid slice of the nonagon between corner angles a0 and a1
 function slicePath(a0, a1) {
-  const [x0, y0] = polar(R_OUTER, a0);
-  const [x1, y1] = polar(R_OUTER, a1);
-  const [x2, y2] = polar(R_INNER, a1);
-  const [x3, y3] = polar(R_INNER, a0);
-  return [
-    `M ${x0} ${y0}`,
-    `A ${R_OUTER} ${R_OUTER} 0 0 1 ${x1} ${y1}`,
-    `L ${x2} ${y2}`,
-    `A ${R_INNER} ${R_INNER} 0 0 0 ${x3} ${y3}`,
-    "Z",
-  ].join(" ");
+  const pts = [polar(R_OUTER, a0), polar(R_OUTER, a1), polar(R_INNER, a1), polar(R_INNER, a0)];
+  return `M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")} Z`;
 }
 
-function arcPath(r, a0, a1) {
+// A full nonagon with corner radius r
+function nonagonPath(r) {
+  const pts = SLOTS.map((_, i) => polar(r, START_ANGLE + i * SLICE));
+  return `M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")} Z`;
+}
+
+// Straight arrow along one side of a nonagon (corner radius r), trimmed at both ends
+function edgeArrowPath(r, a0, a1, trim = 0.2) {
   const [x0, y0] = polar(r, a0);
   const [x1, y1] = polar(r, a1);
-  return `M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`;
+  const lerp = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+  const [sx, sy] = lerp(trim);
+  const [ex, ey] = lerp(1 - trim);
+  return `M ${sx} ${sy} L ${ex} ${ey}`;
 }
 
 // Simple line icons (drawn around 0,0)
@@ -103,9 +107,9 @@ const marker = el(
 el("path", { d: "M 0 0 L 10 5 L 0 10 z", class: "arrowhead" }, marker);
 
 // decorative layers
-el("circle", { r: R_OUTER + 4, class: "ring-glow" }, svg);
+el("path", { d: nonagonPath(R_OUTER + 4), class: "ring-glow" }, svg);
 el("circle", { r: R_OUTER + 22, class: "orbit" }, svg);
-el("circle", { r: R_ARC + 22, class: "orbit orbit--rev" }, svg);
+el("circle", { r: R_ARROWS + 10, class: "orbit orbit--rev" }, svg);
 
 const arcsLayer = el("g", { class: "times" }, svg);
 const slicesLayer = el("g", { class: "slices" }, svg);
@@ -163,8 +167,8 @@ SLOTS.forEach((slot, i) => {
   tLabel.textContent = slot.start;
   timeLabels.push(tLabel);
 
-  // --- curved arrow between this boundary and the next ---
-  const arc = el("path", { d: arcPath(R_ARC, a0 + 6, a1 - 6), class: "time-arc", "marker-end": "url(#arrow)" }, arcsLayer);
+  // --- straight arrow along this side, from this corner's time to the next ---
+  const arc = el("path", { d: edgeArrowPath(R_ARROWS, a0, a1), class: "time-arc", "marker-end": "url(#arrow)" }, arcsLayer);
   arcs.push(arc);
 
   // --- hover wiring ---
@@ -180,13 +184,13 @@ SLOTS.forEach((slot, i) => {
 {
   const last = SLOTS[SLOTS.length - 1];
   const a1 = START_ANGLE + SLOTS.length * SLICE;
-  const [x, y] = polar(R_OUTER - 22, a1 - 9);
+  const [x, y] = polar(R_OUTER - 42, a1 - 9);
   const t = el("text", { x, y, class: "time-label", style: "fill:#0b1233;font-size:14px;pointer-events:none" }, slicesLayer);
   t.textContent = last.end;
 }
 
 // --- center hub ---
-el("circle", { r: R_INNER - 8, class: "hub" }, hubLayer);
+el("path", { d: nonagonPath(R_INNER - 8), class: "hub" }, hubLayer);
 
 const hubDefault = el("g", { class: "hub-text hub-default" }, hubLayer);
 el("text", { y: -34, class: "hub-title" }, hubDefault).textContent = "DEMO";
