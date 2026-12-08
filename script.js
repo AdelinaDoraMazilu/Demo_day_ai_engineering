@@ -2,7 +2,7 @@
 //  CONFIG — edit here
 // ============================================================
 
-// Each company links to https://<slug>.<BASE_DOMAIN>
+// Each company links to https://<slug>.<BASE_DOMAIN>, unless it defines a url override.
 const BASE_DOMAIN = "aiengineeringpractical.com";
 
 // Clockwise from the top (13:00). 9 equal slices.
@@ -15,7 +15,7 @@ const SLOTS = [
   { type: "company", name: "Youwe",     slug: "youwe",     logo: "youwe_logo.png",     start: "14:20", end: "14:40", w: 95,  h: 85 },
   { type: "company", name: "Hulo",      slug: "hulo",      logo: "hulo_logo.png",      start: "14:40", end: "15:00", w: 130, h: 60 },
   { type: "company", name: "Gasunie",   slug: "gasunie",   logo: "gasunie_logo.webp",  start: "15:00", end: "15:20", w: 140, h: 60 },
-  { type: "company", name: "Valtes",    slug: "valtes",    logo: "valtes_logo.png",    start: "15:20", end: "15:40", w: 135, h: 55 },
+  { type: "company", name: "Valtes",    slug: "valtes",    url: "https://valteswhatsthepoint.com", logo: "valtes_logo.png", start: "15:20", end: "15:40", w: 135, h: 55 },
   { type: "drinks",  name: "DRINKS!",                                                   start: "15:40", end: "16:30" },
 ];
 
@@ -128,7 +128,7 @@ SLOTS.forEach((slot, i) => {
   // --- slice ---
   const isLink = slot.type === "company";
   const group = isLink
-    ? el("a", { href: `https://${slot.slug}.${BASE_DOMAIN}`, "aria-label": `${slot.name} — ${slot.start} to ${slot.end}` }, slicesLayer)
+    ? el("a", { href: slot.url || `https://${slot.slug}.${BASE_DOMAIN}`, "aria-label": `${slot.name} — ${slot.start} to ${slot.end}` }, slicesLayer)
     : el("g", { "aria-label": `${slot.name} — ${slot.start} to ${slot.end}` }, slicesLayer);
   group.classList.add("segment", isLink ? "segment--link" : "segment--static");
   group.style.setProperty("--dx", `${dx}px`);
