@@ -5,18 +5,17 @@
 // Each company links to https://<slug>.<BASE_DOMAIN>, unless it defines a url override.
 const BASE_DOMAIN = "aiengineeringpractical.com";
 
-// Clockwise from the top (13:00). 9 equal slices.
+// Clockwise from the top (13:00). 8 equal slices.
 // `logo` slots: w/h is the box the logo is fitted into (keeps aspect ratio).
 const SLOTS = [
-  { type: "company", name: "ACLO",      slug: "aclo",      logo: "aclo_logo.png",      start: "13:00", end: "13:20", w: 135, h: 55 },
-  { type: "company", name: "Memorylab", slug: "memorylab", logo: "memorylab_logo.svg", start: "13:20", end: "13:40", w: 140, h: 55 },
-  { type: "company", name: "OneThird",  slug: "onethird",  logo: "onethird_logo.webp", start: "13:40", end: "14:00", w: 140, h: 55 },
+  { type: "company", name: "ACLO",      slug: "aclo",      logo: "logos/aclo_logo.png",      start: "13:00", end: "13:20", w: 135, h: 55 },
+  { type: "company", name: "Memorylab", slug: "memorylab", logo: "logos/memorylab_logo.svg", start: "13:20", end: "13:40", w: 140, h: 55 },
+  { type: "company", name: "OneThird",  slug: "onethird",  logo: "logos/onethird_logo.webp", start: "13:40", end: "14:00", w: 140, h: 55 },
   { type: "break",   name: "BREAK",                                                     start: "14:00", end: "14:20" },
-  { type: "company", name: "Youwe",     slug: "youwe",     logo: "youwe_logo.png",     start: "14:20", end: "14:40", w: 95,  h: 85 },
-  { type: "company", name: "Hulo",      slug: "hulo",      logo: "hulo_logo.png",      start: "14:40", end: "15:00", w: 130, h: 60 },
-  { type: "company", name: "Gasunie",   slug: "gasunie",   logo: "gasunie_logo.webp",  start: "15:00", end: "15:20", w: 140, h: 60 },
-  { type: "company", name: "Valtes",    slug: "valtes",    url: "https://valteswhatsthepoint.com", logo: "valtes_logo.png", start: "15:20", end: "15:40", w: 135, h: 55 },
-  { type: "drinks",  name: "DRINKS!",                                                   start: "15:40", end: "16:30" },
+  { type: "company", name: "Youwe",     slug: "youwe",     logo: "logos/youwe_logo.png",     start: "14:20", end: "14:40", w: 95,  h: 85 },
+  { type: "company", name: "Hulo",      slug: "hulo",      logo: "logos/hulo_logo.png",      start: "14:40", end: "15:00", w: 130, h: 60 },
+  { type: "company", name: "Gasunie",   slug: "gasunie",   logo: "logos/gasunie_logo.webp",  start: "15:00", end: "15:20", w: 140, h: 60 },
+  { type: "company", name: "Valtes",    slug: "valtes",    url: "https://valteswhatsthepoint.com", logo: "logos/valtes_logo.png", start: "15:20", end: "15:40", w: 135, h: 55 },
 ];
 
 // ============================================================
@@ -24,15 +23,15 @@ const SLOTS = [
 // ============================================================
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-// The wheel is a nonagon (9 sides). Radii below are to the corners.
+// The wheel is an octagon (8 sides). Radii below are to the corners.
 const R_OUTER = 360;
 const R_INNER = 170;
 const SLICE = 360 / SLOTS.length;
 const APOTHEM = Math.cos(((SLICE / 2) * Math.PI) / 180); // corner radius -> mid-edge distance
 const R_MID = ((R_OUTER + R_INNER) / 2) * APOTHEM; // where logos sit
-const R_ARROWS = 462; // corner radius of the nonagon the time arrows run along
+const R_ARROWS = 462; // corner radius of the octagon the time arrows run along
 const HOVER_LIFT = 12; // how far a slice pops out on hover
-const START_ANGLE = -90; // first corner at the top
+const START_ANGLE = -90 + SLICE / 2; // rotated half a slice clockwise so the top and bottom edges are flat
 
 const rad = (deg) => (deg * Math.PI) / 180;
 const polar = (r, deg) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
@@ -44,19 +43,19 @@ function el(tag, attrs = {}, parent) {
   return node;
 }
 
-// One trapezoid slice of the nonagon between corner angles a0 and a1
+// One trapezoid slice of the octagon between corner angles a0 and a1
 function slicePath(a0, a1) {
   const pts = [polar(R_OUTER, a0), polar(R_OUTER, a1), polar(R_INNER, a1), polar(R_INNER, a0)];
   return `M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")} Z`;
 }
 
-// A full nonagon with corner radius r
-function nonagonPath(r) {
+// A full octagon with corner radius r
+function octagonPath(r) {
   const pts = SLOTS.map((_, i) => polar(r, START_ANGLE + i * SLICE));
   return `M ${pts.map(([x, y]) => `${x} ${y}`).join(" L ")} Z`;
 }
 
-// Straight arrow along one side of a nonagon (corner radius r), trimmed at both ends
+// Straight arrow along one side of an octagon (corner radius r), trimmed at both ends
 function edgeArrowPath(r, a0, a1, trim = 0.2) {
   const [x0, y0] = polar(r, a0);
   const [x1, y1] = polar(r, a1);
@@ -75,16 +74,6 @@ const ICONS = {
     "M -4 -14 q -4 -5 0 -10 q 4 -5 0 -10",
     "M 4 -14 q -4 -5 0 -10 q 4 -5 0 -10",
     "M -26 24 h 44",
-  ],
-  drinks: [
-    // left glass
-    "M -26 -20 h 16 l -1.5 13 a 6.5 6.5 0 0 1 -13 0 z",
-    "M -18 0 v 14 M -24 14 h 12",
-    // right glass
-    "M 10 -20 h 16 l -1.5 13 a 6.5 6.5 0 0 1 -13 0 z",
-    "M 18 0 v 14 M 12 14 h 12",
-    // sparkle
-    "M 0 -30 v -8 M -7 -27 l -5 -5 M 7 -27 l 5 -5",
   ],
 };
 
@@ -107,7 +96,7 @@ const marker = el(
 el("path", { d: "M 0 0 L 10 5 L 0 10 z", class: "arrowhead" }, marker);
 
 // decorative layers
-el("path", { d: nonagonPath(R_OUTER + 4), class: "ring-glow" }, svg);
+el("path", { d: octagonPath(R_OUTER + 4), class: "ring-glow" }, svg);
 el("circle", { r: R_OUTER + 22, class: "orbit" }, svg);
 el("circle", { r: R_ARROWS + 10, class: "orbit orbit--rev" }, svg);
 
@@ -180,17 +169,8 @@ SLOTS.forEach((slot, i) => {
   group.addEventListener("blur", deactivate);
 });
 
-// "until 16:30" note inside the drinks slice, near the 13:00 boundary
-{
-  const last = SLOTS[SLOTS.length - 1];
-  const a1 = START_ANGLE + SLOTS.length * SLICE;
-  const [x, y] = polar(R_OUTER - 42, a1 - 9);
-  const t = el("text", { x, y, class: "time-label", style: "fill:#0b1233;font-size:14px;pointer-events:none" }, slicesLayer);
-  t.textContent = last.end;
-}
-
 // --- center hub ---
-el("path", { d: nonagonPath(R_INNER - 8), class: "hub" }, hubLayer);
+el("path", { d: octagonPath(R_INNER - 8), class: "hub" }, hubLayer);
 
 const hubDefault = el("g", { class: "hub-text hub-default" }, hubLayer);
 el("text", { y: -34, class: "hub-title" }, hubDefault).textContent = "DEMO";
@@ -204,9 +184,8 @@ const hubCta = el("text", { y: 50, class: "hub-cta" }, hubHover);
 function showSlot(i) {
   const slot = SLOTS[i];
   hubTime.textContent = `${slot.start} – ${slot.end}`;
-  hubName.textContent = slot.type === "company" ? slot.name : slot.name.replace("!", "");
-  hubCta.textContent =
-    slot.type === "company" ? "Open presentation →" : slot.type === "break" ? "Grab a coffee ☕" : "Cheers! 🥂";
+  hubName.textContent = slot.name;
+  hubCta.textContent = slot.type === "company" ? "Open presentation →" : "Grab a coffee ☕";
   svg.classList.add("is-hovering");
   arcs.forEach((a, j) => a.classList.toggle("is-active", j === i));
   timeLabels.forEach((t, j) => t.classList.toggle("is-active", j === i || j === (i + 1) % SLOTS.length));

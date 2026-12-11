@@ -224,9 +224,9 @@ body {
   fill: #d6f7ff;
 }
 
-/* Break / drinks: not clickable, slightly muted */
+/* Break: not clickable, gray */
 .segment--static .segment__shape {
-  fill: #f1f4fb;
+  fill: #ffffff;
 }
 
 /* Time ticks + arrows around the ring */
