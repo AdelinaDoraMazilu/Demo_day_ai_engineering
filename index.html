@@ -2,46 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Engineering Practical — Demo Day</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI Engineering Practical</title>
+  <meta name="description" content="Demo Day 2026–2027 of the AI Engineering Practical." />
+  <meta name="theme-color" content="#16283f" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- loaded without blocking, so a slow font server can't delay the scene -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Saira+Stencil+One&display=swap"
-    rel="stylesheet"
-    media="print"
-    onload="this.media='all'"
-  />
   <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">{ "imports": { "three": "./js/vendor/three.module.js", "three/addons/": "./js/vendor/addons/" } }</script>
+  <link rel="modulepreload" href="js/vendor/three.core.js" />
+  <link rel="modulepreload" href="js/vendor/three.module.js" />
 </head>
 <body>
-  <!-- Shared gradients, textures and symbols (filled in by js/lib.js) -->
-  <svg id="defs" aria-hidden="true" focusable="false"></svg>
+  <!-- shown until the room has loaded: the same view as a picture -->
+  <picture id="poster"><source media="(max-aspect-ratio: 1/1)" srcset="assets/poster-tall.webp" /><img src="assets/poster.webp" alt="" /></picture>
 
-  <!-- The scene is a stack of layers. data-depth sets how far each one moves
-       with the mouse: small numbers are far away, big numbers are close. -->
-  <main class="scene" id="scene" aria-label="Demo Day — the spaceship gate">
-    <svg class="layer" id="layer-hull" data-depth="0.25" aria-hidden="true"></svg>
-    <svg class="layer" id="layer-interior" data-depth="0.1" aria-hidden="true"></svg>
-    <svg class="layer" id="layer-door" data-depth="0.42" aria-hidden="true"></svg>
-    <svg class="layer" id="layer-mount" data-depth="0.3" aria-hidden="true"></svg>
-    <svg class="layer" id="layer-gate" data-depth="0.5" role="navigation" aria-label="Presentations"></svg>
-    <svg class="layer layer--glow" id="layer-glow" data-depth="0.5" aria-hidden="true"></svg>
-    <div class="layer rays" data-depth="0.45" aria-hidden="true"></div>
-    <div class="layer fog" data-depth="0.7" aria-hidden="true"></div>
-    <canvas class="layer layer--particles" id="layer-particles" data-depth="0.8" aria-hidden="true"></canvas>
-    <svg class="layer layer--fg" id="layer-fg" data-depth="1.6" aria-hidden="true"></svg>
-    <div class="vignette" aria-hidden="true"></div>
+  <!-- the 3D room; everything you see in it is an object in js/room.js and assets/ -->
+  <canvas id="view" aria-hidden="true"></canvas>
+
+  <!-- the same programme as plain links: for the Tab key, screen readers, and browsers that cannot show 3D -->
+  <main id="list">
+    <h1>AI Engineering Practical</h1>
+    <p>Demo Day 2026–2027</p>
+    <ol id="programme"></ol>
   </main>
 
-  <div id="test-panel" hidden></div>
+  <div id="test" hidden></div>
 
-  <script src="js/lib.js"></script>
-  <script src="js/hull.js"></script>
-  <script src="js/gate.js"></script>
-  <script src="js/fx.js"></script>
   <script src="script.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

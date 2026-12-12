@@ -1,352 +1,90 @@
-/* ============================================================
-   Demo Day — the spaceship gate
-   ============================================================ */
+/* Demo Day: the room itself is drawn by js/. This file only covers the page around it. */
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+@font-face { font-family: "Chakra Petch"; font-weight: 600; src: url(fonts/chakra-petch-600.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Chakra Petch"; font-weight: 700; src: url(fonts/chakra-petch-700.woff2) format("woff2"); font-display: swap; }
 
-html,
-body {
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
   height: 100%;
   overflow: hidden;
-  background: #dfe4e9;
-  color: #1d2836;
+  background: #16283f;
+  color: #eaf4fa;
+  font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600;
+  overscroll-behavior: none;
 }
 
-#defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.scene {
+#poster img {
   position: fixed;
-  inset: 0;
-  overflow: hidden;
-  background: #e4e8ec;
-}
-
-.layer {
-  position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  will-change: transform;
+  height: 100dvh;
+  object-fit: cover;
 }
 
-.layer--fg {
-  filter: blur(6px);
-}
-
-.vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 72% 68% at 50% 54%, transparent 55%, rgba(40, 52, 66, 0.38) 100%);
-}
-
-/* ---------- god rays when the door opens ---------- */
-.rays::before {
-  content: "";
-  position: absolute;
-  left: var(--gx, 50%);
-  top: var(--gy, 50%);
-  width: calc(2800px * var(--s, 1));
-  height: calc(2800px * var(--s, 1));
-  translate: -50% -50%;
-  background: repeating-conic-gradient(from 0deg, rgba(120, 230, 255, 0.11) 0deg 2.5deg, rgba(120, 230, 255, 0) 2.5deg 9deg);
-  -webkit-mask-image: radial-gradient(circle, transparent 6%, #000 10%, rgba(0, 0, 0, 0.45) 24%, transparent 50%);
-  mask-image: radial-gradient(circle, transparent 6%, #000 10%, rgba(0, 0, 0, 0.45) 24%, transparent 50%);
-  opacity: 0;
-  transition: opacity 2.6s ease 0.6s;
-  animation: spin 90s linear infinite;
-}
-
-.is-open .rays::before {
-  opacity: 1;
-}
-
-@keyframes spin {
-  from {
-    rotate: 0deg;
-  }
-  to {
-    rotate: 360deg;
-  }
-}
-
-/* ---------- low fog ---------- */
-.fog::before {
-  content: "";
-  position: absolute;
-  left: -25%;
-  right: -25%;
-  bottom: -6%;
-  height: 42%;
-  background:
-    radial-gradient(ellipse 30% 55% at 25% 100%, rgba(255, 255, 255, 0.45), transparent 70%),
-    radial-gradient(ellipse 35% 50% at 70% 100%, rgba(255, 255, 255, 0.38), transparent 70%),
-    radial-gradient(ellipse 25% 45% at 50% 100%, rgba(215, 240, 250, 0.35), transparent 70%);
-  animation: drift 22s ease-in-out infinite alternate;
-}
-
-@keyframes drift {
-  from {
-    translate: -4% 0;
-  }
-  to {
-    translate: 4% 0;
-  }
-}
-
-/* ---------- panels ---------- */
-.panel {
-  pointer-events: auto;
-  outline: none;
-}
-
-.panel--link {
-  cursor: pointer;
-}
-
-.panel__lit,
-.panel__rim {
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.panel--link:hover .panel__lit,
-.panel--link:focus-visible .panel__lit {
-  opacity: 0.12;
-}
-
-.panel--link:hover .panel__rim,
-.panel--link:focus-visible .panel__rim {
-  opacity: 0.9;
-}
-
-.panel--link:focus-visible .panel__rim {
-  stroke: #ffe27a;
-}
-
-/* ---------- lamps ---------- */
-.lamp__on,
-.spill,
-.halo {
-  opacity: 0;
-}
-
-.lamp.is-on .lamp__on,
-.spill.is-on {
-  opacity: 1;
-  animation: flicker 1.1s linear both;
-}
-
-.halo.is-on {
-  opacity: 1;
-  animation:
-    flicker 1.1s linear both,
-    breathe 3.4s ease-in-out 1.1s infinite alternate;
-}
-
-@keyframes flicker {
-  0% {
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  11% {
-    opacity: 0.1;
-  }
-  18% {
-    opacity: 0.85;
-  }
-  23% {
-    opacity: 0.25;
-  }
-  32%,
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes breathe {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.72;
-  }
-}
-
-/* ---------- clocks ---------- */
-.clock__glow {
-  opacity: 0.85;
-  transition: opacity 0.25s ease;
-}
-
-.clock.is-hot .clock__glow {
-  opacity: 1;
-}
-
-.clock__hot {
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.clock.is-hot .clock__hot {
-  opacity: 0.9;
-}
-
-/* ---------- door ---------- */
-.door-half {
-  transition: transform 2.8s cubic-bezier(0.72, 0, 0.22, 1);
-}
-
-.is-open .door-half--l {
-  transform: translateX(-192px);
-}
-
-.is-open .door-half--r {
-  transform: translateX(192px);
-}
-
-.is-unlocked:not(.is-open) .door-halves {
-  animation: clunk 0.5s ease-out;
-}
-
-@keyframes clunk {
-  0%,
-  100% {
-    transform: none;
-  }
-  20% {
-    transform: translateY(3px);
-  }
-  45% {
-    transform: translateY(-2px);
-  }
-  70% {
-    transform: translateY(1px);
-  }
-}
-
-.led {
-  transition: opacity 0.2s ease;
-}
-
-.door-bar {
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.is-unlocked .door-bar {
-  opacity: 1;
-}
-
-.led--green,
-.is-unlocked .led--red {
-  opacity: 0;
-}
-
-.is-unlocked .led--green {
-  opacity: 1;
-}
-
-.welcome {
-  opacity: 0;
-  transition: opacity 1.6s ease 2s;
-}
-
-.is-open .welcome {
-  opacity: 1;
-}
-
-.door-light {
-  opacity: 0;
-  transition: opacity 2.6s ease 0.5s;
-}
-
-.is-open .door-light {
-  opacity: 1;
-}
-
-.blink {
-  animation: blink 2.6s steps(1, end) infinite;
-}
-
-@keyframes blink {
-  0% {
-    opacity: 1;
-  }
-  12%,
-  100% {
-    opacity: 0.12;
-  }
-}
-
-/* ---------- test panel (?test) ---------- */
-#test-panel {
+#view {
   position: fixed;
-  left: 14px;
-  bottom: 14px;
-  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.ready #view { opacity: 1; }
+
+/* the plain list stays available to the keyboard and screen readers, but out of sight while the room is shown */
+#list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* no 3D in this browser: show the list as the page */
+.plain, .plain body { overflow: auto; }
+.plain #view { display: none; }
+.plain #poster img { opacity: 0.28; }
+.plain #list {
+  width: auto;
+  height: auto;
+  clip-path: none;
+  position: relative;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+.plain #list h1 { font-size: clamp(1.7rem, 6vw, 2.6rem); line-height: 1.1; }
+.plain #list p { margin: 0.4rem 0 2rem; color: #6fefff; }
+.plain #list ol { list-style: none; display: grid; gap: 0.6rem; }
+.plain #list li > * {
+  display: block;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #4d6077;
+  background: #101d30;
+  color: inherit;
+  text-decoration: none;
+}
+.plain #list a:hover, .plain #list a:focus-visible, .plain #list .done { border-color: #00e4ff; color: #6fefff; }
+
+/* ?test */
+#test {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 6px;
-  max-width: min(560px, calc(100vw - 28px));
-  padding: 10px 12px;
-  border: 1px solid rgba(120, 255, 240, 0.35);
-  border-radius: 12px;
-  background: rgba(4, 10, 16, 0.85);
-  font: 500 12px/1.2 system-ui, sans-serif;
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 10px;
+  background: rgba(16, 29, 48, 0.86);
 }
-
-#test-panel[hidden] {
-  display: none;
-}
-
-#test-panel strong {
-  width: 100%;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #8ff7ea;
-}
-
-#test-panel button {
-  padding: 6px 10px;
-  border: 1px solid #3c5262;
-  border-radius: 7px;
-  background: #13202b;
-  color: #d8eef8;
-  font: inherit;
-  cursor: pointer;
-}
-
-#test-panel button[aria-pressed="true"] {
-  background: #ffcf3f;
-  border-color: #ffcf3f;
-  color: #2a1c00;
-}
-
-#test-panel button.all {
-  background: transparent;
-  border-style: dashed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
+#test[hidden] { display: none; }
+#test button { padding: 6px 10px; border: 1px solid #4d6077; background: #16283f; color: #eaf4fa; font: inherit; font-size: 12px; cursor: pointer; }
+#test button[aria-pressed="true"] { background: #00e4ff; border-color: #00e4ff; color: #0a2140; }

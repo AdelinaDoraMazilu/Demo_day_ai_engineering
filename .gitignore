@@ -1,0 +1,9 @@
+# stock previews, only used as references: they may not be published
+inspiration for style/
+
+# plans and pictures of the design
+design/
+
+# the baked light before it is packed into assets/
+render/build/
+__pycache__/
